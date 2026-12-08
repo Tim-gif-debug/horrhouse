@@ -1,0 +1,20 @@
+{
+  "appId": "com.comicbookhistorians.horrhouse",
+  "appName": "Horr-House",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "backgroundColor": "#0f2a2a",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 800,
+      "backgroundColor": "#0f2a2a",
+      "showSpinner": false
+    }
+  }
+}
