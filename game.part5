@@ -1450,9 +1450,14 @@ const titleX=()=>BGS.key_title?Math.max(SAFE+300,VW*0.24,SAFET>40?SAFET+276:0):V
 /* "Who is Hashman?": the first Hashman book (the deluxe hardcover) on Amazon. Opens outside the app: the iOS shell hands any outside address
    to Safari, and a browser gets a new tab. Nothing is tracked or sent. */
 const HASHMAN_URL='https://www.amazon.com/Hashman-DELUXE-HARDCOVER-Alex-Grand/dp/B0BTBRZLNJ/ref=sr_1_1?sr=8-1';
-function openHashman(){ sfx('select',0.5); try{ window.open(HASHMAN_URL,'_blank'); }catch(e){} }   /* never location.href: that would replace the game in a browser */
+function openHashman(){ sfx('select',0.5);
+  /* In the iPhone app the web view ignores window.open, but the app shell sends any navigation to an outside address to iOS, which opens it in the
+     Amazon app when that is installed (Amazon's universal link) and in Safari when not; the game itself stays where it is. In a browser,
+     navigating would replace the game, so there it is a new tab. */
+  const C_=window.Capacitor, nat=!!(C_&&(typeof C_.isNativePlatform==='function'?C_.isNativePlatform():C_.isNative));
+  try{ if(nat) location.href=HASHMAN_URL; else window.open(HASHMAN_URL,'_blank'); }catch(e){} }
 function menuButtons(){ const cxm=menu==='main'?titleX():VW/2, w=360,h=60; let y=312; const B=[]; const add=(label,fn,fill)=>{ B.push({x:cxm-w/2,y,w,h,label,fn,fill}); y+=h+14; };
-  if(menu==='main'){ if(SAVE.max>0) add('CONTINUE',()=>toStep(clamp(SAVE.step|0,0,STEPS.length-1)),C.y); add('NEW GAME',()=>{ if(fadeCb) return; SAVE.stats={}; toStep(0); },SAVE.max>0?null:C.y); add('CHAPTERS',()=>{menu='chap';}); add('OPTIONS',()=>{menu='opt';}); add('WHO IS HASHMAN?',openHashman); }
+  if(menu==='main'){ if(SAVE.max>0) add('CONTINUE',()=>toStep(clamp(SAVE.step|0,0,STEPS.length-1)),C.y); add('NEW GAME',()=>{ if(fadeCb) return; SAVE.stats={}; toStep(0); },SAVE.max>0?null:C.y); add('CHAPTERS',()=>{menu='chap';}); add('OPTIONS',()=>{menu='opt';}); add('WHO IS HASHMAN?',openHashman,C.g); }
   else if(menu==='opt'||menu==='popt'){ y=menu==='popt'?150:196; const lv=v=>Math.round(v*100)+'%';
     add('MUSIC: '+lv(SAVE.mus),()=>{ SAVE.mus=SAVE.mus>=0.99?0:Math.round((SAVE.mus+0.2)*10)/10; vols(); save(); });
     add('SOUND: '+lv(SAVE.sfx),()=>{ SAVE.sfx=SAVE.sfx>=0.99?0:Math.round((SAVE.sfx+0.2)*10)/10; vols(); save(); sfx('ui_tick',1); });

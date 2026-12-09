@@ -20,7 +20,7 @@ workflows:
         script: |
           mkdir -p www assets scripts
           cat game.part0 game.part1 game.part2 game.part3 game.part4 game.part5 > www/index.html
-          echo "24404d2a5ecb01b9cfad94fc94a0a51e4b000314d527a6c992bda9a63966fc1b  www/index.html" | shasum -a 256 -c -
+          echo "30c4838601b916701763a0dcd9122c0b0018246c3d8141a1106d4be47c055b56  www/index.html" | shasum -a 256 -c -
           cp icon.png assets/icon.png
           cp splash.png assets/splash.png
           cp splash.png assets/splash-dark.png
