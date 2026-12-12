@@ -20,7 +20,7 @@ workflows:
         script: |
           mkdir -p www assets scripts
           cat game.part0 game.part1 game.part2 game.part3 game.part4 game.part5 > www/index.html
-          echo "951c585fe7d006a8f7621a34a15b19ab129b571a6a652e5bb50acbb11bb727dd  www/index.html" | shasum -a 256 -c -
+          echo "2edbdb7fe1a1bf50496366ceb3c662c3a14a919ea318665ce056157d515f6e26  www/index.html" | shasum -a 256 -c -
           cp icon.png assets/icon.png
           cp splash.png assets/splash.png
           cp splash.png assets/splash-dark.png
@@ -261,7 +261,7 @@ workflows:
           cd ios/App
           agvtool new-version -all $BUILD_NUMBER
           # Version shown on the App Store. Bump this for each update.
-          agvtool new-marketing-version 1.2
+          agvtool new-marketing-version 1.3
       - name: Build
         script: |
           if ! xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App --export-options-plist "$HOME/export_options.plist"; then
