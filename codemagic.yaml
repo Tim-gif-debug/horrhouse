@@ -288,3 +288,46 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: false
+
+  android-play:
+    name: Android Google Play build (Horr-House)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      android_signing:
+        - uscb_upload_key
+      vars:
+        PACKAGE_NAME: com.comicbookhistorians.horrhouse
+        ANDROID_APP_NAME: "Horr-House"
+        ANDROID_ORIENTATION: sensorLandscape
+      node: 22
+      java: 21
+    scripts:
+      - name: Arrange files
+        script: |
+          rm -rf www assets android
+          mkdir -p www assets scripts
+          cat game.part0 game.part1 game.part2 game.part3 game.part4 game.part5 > www/index.html
+          echo "2edbdb7fe1a1bf50496366ceb3c662c3a14a919ea318665ce056157d515f6e26  www/index.html" | shasum -a 256 -c -
+          cp icon.png assets/icon.png
+          cp splash.png assets/splash.png
+          cp splash.png assets/splash-dark.png
+          curl -fsSL https://raw.githubusercontent.com/Tim-gif-debug/uscb-game/android/scripts/android-postadd.js -o scripts/android-postadd.js
+      - name: Install dependencies
+        script: |
+          node -e "const p=require('./package.json');p.dependencies={'@capacitor/core':'^8.5.0','@capacitor/android':'^8.5.0'};p.devDependencies={'@capacitor/cli':'^8.5.0','@capacitor/assets':'^3.0.5'};delete p.scripts;require('fs').writeFileSync('package.json',JSON.stringify(p,null,2))"
+          rm -f package-lock.json
+          npm install
+      - name: Create the Android project
+        script: |
+          npx cap add android
+          node scripts/android-postadd.js
+          npx capacitor-assets generate --android
+          npx cap sync android
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
+      - name: Build the signed app bundle
+        script: |
+          cd android
+          ./gradlew bundleRelease -PversionCode=$BUILD_NUMBER -PversionName=1.0.$BUILD_NUMBER
+    artifacts:
+      - android/app/build/outputs/**/*.aab
